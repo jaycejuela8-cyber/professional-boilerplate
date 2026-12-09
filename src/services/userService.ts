@@ -1,4 +1,3 @@
-
 import { AppDataSource } from '../config/data-source';
 import { User } from '../entities/User';
 import { NotFoundError, ConflictError } from '../utils/errors';
@@ -15,13 +14,21 @@ interface FindAllOptions {
     order: 'ASC' | 'DESC';
 }
 
+interface UpdateUserInput {
+    name?: string;
+    email?: string;
+    age?: number;
+    isActive?: boolean;
+    role?: 'user' | 'admin';
+}
+
 export class UserService {
     static async findAll(options: FindAllOptions): Promise<[User[], number]> {
         const { page, limit, sort, order } = options;
         const skip = (page - 1) * limit;
 
         return userRepository.findAndCount({
-            select: ['id', 'name', 'email', 'isActive', 'age', 'createdAt', 'updatedAt'],
+            select: ['id', 'name', 'email', 'role', 'isActive', 'age', 'createdAt', 'updatedAt'],
             order: { [sort]: order },
             skip,
             take: limit,
@@ -31,7 +38,7 @@ export class UserService {
     static async findById(id: number): Promise<User> {
         const user = await userRepository.findOne({
             where: { id },
-            select: ['id', 'name', 'email', 'isActive', 'age', 'createdAt', 'updatedAt'],
+            select: ['id', 'name', 'email', 'role', 'isActive', 'age', 'createdAt', 'updatedAt'],
         });
 
         if (!user) {
@@ -45,7 +52,8 @@ export class UserService {
         name: string;
         email: string;
         password: string;
-        age?: number
+        age?: number;
+        role?: 'user' | 'admin';
     }): Promise<User> {
         const existing = await userRepository.findOne({
             where: { email: data.email }
@@ -63,12 +71,10 @@ export class UserService {
         });
 
         const savedUser = await userRepository.save(user);
-        delete (savedUser as any).password;
-
-        return savedUser;
+        return this.findById(savedUser.id);
     }
 
-    static async update(id: number, data: Partial<User>): Promise<User> {
+    static async update(id: number, data: UpdateUserInput): Promise<User> {
         const user = await userRepository.findOne({ where: { id } });
 
         if (!user) {
@@ -86,8 +92,9 @@ export class UserService {
         }
 
         Object.assign(user, data);
+        await userRepository.save(user);
 
-        return userRepository.save(user);
+        return this.findById(id);
     }
 
     static async delete(id: number): Promise<void> {

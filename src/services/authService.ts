@@ -17,6 +17,7 @@ interface LoginInput {
 interface TokenPayload {
     userId: number;
     email: string;
+    role: 'user' | 'admin';
 }
 
 interface AuthResponse {
@@ -25,6 +26,7 @@ interface AuthResponse {
         id: number;
         email: string;
         name: string;
+        role: 'user' | 'admin';
     };
 }
 
@@ -38,7 +40,7 @@ export class AuthService {
         // 1. Find user by email (include password for comparison)
         const user = await userRepository.findOne({
             where: { email },
-            select: ['id', 'email', 'name', 'password', 'isActive', 'isVerified'],
+            select: ['id', 'email', 'name', 'password', 'role', 'isActive', 'isVerified'],
         });
 
         if (!user) {
@@ -72,6 +74,7 @@ export class AuthService {
         const tokenPayload: TokenPayload = {
             userId: user.id,
             email: user.email,
+            role: user.role,
         };
 
         const token = jwt.sign(tokenPayload, config.jwt.secret, {
@@ -87,6 +90,7 @@ export class AuthService {
                 id: user.id,
                 email: user.email,
                 name: user.name,
+                role: user.role,
             },
         };
     }
@@ -117,7 +121,7 @@ export class AuthService {
 
         const user = await userRepository.findOne({
             where: { id: decoded.userId },
-            select: ['id', 'email', 'name', 'isActive', 'createdAt'],
+            select: ['id', 'email', 'name', 'role', 'isActive', 'createdAt'],
         });
 
         if (!user) {

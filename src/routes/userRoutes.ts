@@ -1,6 +1,6 @@
 
 import { Router } from 'express';
-import { UserController } from '../userController';
+import { UserController } from '../controllers/userController';
 import { validate } from '../middleware/validate';
 
 import {
@@ -11,8 +11,11 @@ import {
 } from '../dto/user.dto';
 
 import { asyncHandler } from '../utils/asyncHandler';
+import { authMiddleware } from '../middleware/auth';
 
 export const userRoutes = Router();
+
+userRoutes.use(authMiddleware);
 
 userRoutes.get(
     '/',

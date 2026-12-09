@@ -24,6 +24,10 @@ export class User {
     @Column({ length: 255, select: false })
     password!: string;
 
+    // ROLE (user or admin)
+    @Column({ type: 'enum', enum: ['user', 'admin'], default: 'user' })
+    role!: 'user' | 'admin';
+
     @Column({ default: true })
     isActive!: boolean;
 

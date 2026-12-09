@@ -1,4 +1,3 @@
-
 import Joi from 'joi';
 
 export const createUserSchema = Joi.object({
@@ -36,6 +35,9 @@ export const createUserSchema = Joi.object({
         .min(13)
         .max(120)
         .optional(),
+
+    // Only admins can reach POST /api/users, so this is safe
+    role: Joi.string().valid('user', 'admin').optional(),
 });
 
 export const updateUserSchema = Joi.object({
@@ -43,6 +45,8 @@ export const updateUserSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }),
     age: Joi.number().integer().min(13).max(120),
     isActive: Joi.boolean(),
+    // Admin only (gi-check sa controller)
+    role: Joi.string().valid('user', 'admin'),
 }).min(1);
 
 export const idParamSchema = Joi.object({

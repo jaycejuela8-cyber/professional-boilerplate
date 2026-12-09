@@ -54,7 +54,7 @@ export class EmailService {
     }
 
     static async sendPasswordResetEmail(email: string, token: string): Promise<void> {
-        const resetLink = `${config.frontendUrl}/reset-password?token=${token}`;
+        const resetLink = `${config.frontendUrl}/auth/reset-password?token=${token}`;
 
         const html = `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; color: #333;">

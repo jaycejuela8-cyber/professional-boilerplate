@@ -51,6 +51,20 @@ export class UserController {
      */
     static async update(req: Request, res: Response) {
         const id = Number(req.params.id);
+
+        // Only admins can change role or isActive
+        const isAdmin = req.user?.role === 'admin';
+        if (!isAdmin && (req.body.role !== undefined || req.body.isActive !== undefined)) {
+            logger.warn('Non-admin tried to change role/isActive', {
+                userId: req.user?.userId,
+                targetId: id,
+            });
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden: only admins can change role or account status',
+            });
+        }
+
         const user = await UserService.update(id, req.body);
         
         logger.info('User updated', { userId: id });
