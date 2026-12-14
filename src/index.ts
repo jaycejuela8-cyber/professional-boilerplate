@@ -14,6 +14,8 @@ import { requestLoggingMiddleware } from './middleware/requestLogger';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { userRoutes } from './routes/userRoutes';
 import { authRoutes } from './routes/authRoutes';
+import { taskRoutes } from './routes/taskRoutes';
+import { adminRoutes } from './routes/adminRoutes';
 
 const app = express();
 
@@ -45,6 +47,12 @@ app.use('/api/auth', authRoutes);
 
 // USER ROUTES
 app.use('/api/users', userRoutes);
+
+// TASK ROUTES
+app.use('/api/tasks', taskRoutes);
+
+// ADMIN ROUTES
+app.use('/api/admin', adminRoutes);
 
 // ERROR HANDLING
 app.use(notFoundHandler);

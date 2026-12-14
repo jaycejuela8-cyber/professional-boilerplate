@@ -36,12 +36,14 @@ export class VerificationService {
         const verificationToken = crypto.randomBytes(32).toString('hex');
         const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-        // 4. Create user (unverified)
+        // 4. Create user (first registered account becomes admin)
+        const isFirstUser = (await userRepository.count()) === 0;
         const user = userRepository.create({
             name,
             email,
             password: hashedPassword,
             age,
+            role: isFirstUser ? 'admin' : 'user',
             isVerified: false,
             verificationToken,
             verificationTokenExpiry,
